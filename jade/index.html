@@ -726,7 +726,7 @@ function startPage() {
     const ch = document.querySelector('[data-role=chapters]');
     const miss = () => { v.hidden = true; const b = v.closest('.video-box'); if (b) b.classList.add('is-missing'); document.getElementById('videomissing').hidden = false; if (ch) ch.hidden = true; };
     v.addEventListener('error', miss);
-    v.src = 'video/jade_video.mp4';
+    v.src = 'video/jade_video.mp4?v=pd1';
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-seek]'); if (!b) return;
       document.getElementById('video').scrollIntoView(); if (v.hidden) return;
