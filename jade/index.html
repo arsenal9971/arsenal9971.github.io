@@ -170,6 +170,10 @@ input[type="range"] { width: 100%; accent-color: var(--jade-mid); }
 .v3-side .slider-row { margin-top: 0; }
 .v3-side .caption { margin: 0; }
 .ctl-block { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.citation-intro { color: var(--muted); margin: 0 0 .9rem; }
+.citation-box { position: relative; }
+pre.citation { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 10px; padding: 1.2rem 1.3rem; margin: 0; color: var(--text); font: 400 .85rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: left; }
+.citation-box .button.small { position: absolute; top: .6rem; right: .6rem; }
 .card { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 10px; padding: 1.1rem 1.2rem 1.2rem; margin: 1.5rem 0 0; }
 .card > p { font-size: .92rem; color: var(--muted); margin: 0 0 .9rem; }
 .dial-grid { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(0, 1.2fr); gap: 1.2rem; align-items: start; margin-top: .9rem; }
@@ -518,6 +522,31 @@ html[data-theme="light"] .chart .ax { stroke: #c9d1ce; }
   </div>
 </section>
 
+
+<!-- ============================== CITATION ============================== -->
+<section class="section" id="citation">
+  <div class="container is-max-desktop">
+    <h2 class="title">Cite this work</h2>
+    <p class="citation-intro">If you find our work useful in your research, please consider citing:</p>
+    <div class="citation-box">
+      <button type="button" class="button small" id="copy-bib">Copy</button>
+      <pre class="citation"><code id="bibtex">@article{figueroa2026jade,
+  title={{JADE}: Translucency Needs a Medium -- Editable Subsurface Scattering on Radiant Foam},
+  author={Figueroa-Araneda, Guillermo and Andrade-Loarca, H{\'e}ctor and Govindarajan, Shrisudhan and Ko, Manny and Tagliasacchi, Andrea and Cremers, Daniel},
+  journal={arXiv preprint arXiv:2611.39801},
+  year={2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+<script>
+document.getElementById('copy-bib').addEventListener('click', e => {
+  const b = e.currentTarget;
+  navigator.clipboard.writeText(document.getElementById('bibtex').textContent).then(() => {
+    b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+  }).catch(() => {});
+});
+</script>
 
 <figure class="lightbox" id="lightbox" hidden><button type="button" class="button small">Close</button><img alt=""><figcaption></figcaption></figure>
 
