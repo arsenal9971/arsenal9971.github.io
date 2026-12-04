@@ -239,6 +239,34 @@
     align-items: baseline;
   }
 
+  .pub-list.with-thumbs .pub-item {
+    grid-template-columns: 48px 168px 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .pub-thumb {
+    width: 168px;
+    aspect-ratio: 3 / 2;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    object-fit: cover;
+    background: var(--bg-card);
+    display: block;
+  }
+
+  .pub-thumb.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Instrument Serif', serif;
+    font-size: 17px;
+    color: var(--fg-muted);
+    background: linear-gradient(135deg, rgba(158,107,85,0.08), rgba(61,122,140,0.08));
+    text-align: center;
+    padding: 8px;
+  }
+
   .pub-item:last-child { border-bottom: none; }
 
   .pub-year {
@@ -343,10 +371,13 @@
       gap: 16px;
     }
 
-    .pub-item {
+    .pub-item,
+    .pub-list.with-thumbs .pub-item {
       grid-template-columns: 1fr;
-      gap: 2px;
+      gap: 6px;
     }
+
+    .pub-thumb { width: 100%; max-width: 360px; }
 
     .news-list li {
       flex-direction: column;
@@ -400,20 +431,20 @@
     <h2 class="section-title">News</h2>
     <ul class="news-list">
       <li>
-        <span class="news-date">2026</span>
-        <span class="news-text"><span class="highlight-tag">Award</span> <strong>Top Reviewer</strong> at <strong>CVPR 2026</strong> and <strong>NeurIPS 2026</strong>.</span>
+        <span class="news-date">Dec 2026</span>
+        <span class="news-text"><span class="highlight-tag">3DV 2027</span> <a href="https://arxiv.org/abs/2611.18256"><strong>Deep Bundle Adjustment</strong></a> accepted at 3DV 2027: a 2M-parameter graph network that replaces per-scene least squares in structure from motion.</span>
       </li>
       <li>
         <span class="news-date">Nov 2026</span>
         <span class="news-text"><span class="highlight-tag">New</span> <a href="jade/"><strong>JADE</strong></a>: Translucency Needs a Medium. Editable subsurface scattering on Radiant Foam, with a physical medium you can relight and edit. <a href="https://arxiv.org/abs/2611.39801">arXiv</a> · <a href="jade/">project page</a>.</span>
       </li>
       <li>
-        <span class="news-date">2026</span>
-        <span class="news-text"><span class="highlight-tag">3DV 2027</span> <a href="https://arxiv.org/abs/2611.18256"><strong>Deep Bundle Adjustment</strong></a> accepted at 3DV 2027: a 2M-parameter graph network that replaces per-scene least squares in structure from motion.</span>
+        <span class="news-date">Oct 2026</span>
+        <span class="news-text"><span class="highlight-tag">WACV 2027</span> <a href="https://arxiv.org/abs/2505.20858"><strong>Track-Free Dense Structure from Motion</strong></a> (formerly ProBA) accepted at WACV 2027.</span>
       </li>
       <li>
-        <span class="news-date">2026</span>
-        <span class="news-text"><span class="highlight-tag">WACV 2027</span> <a href="https://arxiv.org/abs/2505.20858"><strong>Track-Free Dense Structure from Motion</strong></a> (formerly ProBA) accepted at WACV 2027.</span>
+        <span class="news-date">Oct 2026</span>
+        <span class="news-text"><span class="highlight-tag">Award</span> <strong>Top Reviewer</strong> at <strong>NeurIPS 2026</strong>.</span>
       </li>
       <li>
         <span class="news-date">Jun 2026</span>
@@ -424,7 +455,11 @@
         <span class="news-text"><span class="highlight-tag">CVPR 2026</span> <a href="https://arxiv.org/abs/2601.12020"><strong>DIAMOND-SSS</strong></a> at CVPR 2026 (Findings), and Neural Poisson Surface Reconstruction at the CVPR 2026 Workshop on 3D Geometry Generation for Scientific Computing.</span>
       </li>
       <li>
-        <span class="news-date">2025</span>
+        <span class="news-date">May 2026</span>
+        <span class="news-text"><span class="highlight-tag">Award</span> <strong>Top Reviewer</strong> at <strong>CVPR 2026</strong>.</span>
+      </li>
+      <li>
+        <span class="news-date">Oct 2025</span>
         <span class="news-text"><span class="highlight-tag">ICCV 2025</span> Learning interpretable queries for explainable image classification with information pursuit.</span>
       </li>
     </ul>
@@ -476,10 +511,11 @@
   <!-- ── PUBLICATIONS ── -->
   <section>
     <h2 class="section-title">Selected Publications</h2>
-    <ul class="pub-list">
+    <ul class="pub-list with-thumbs">
 
       <li class="pub-item">
         <div class="pub-year">2026</div>
+        <img class="pub-thumb" src="images/pubs/jade.jpg" alt="JADE: relightable translucent dragon on Radiant Foam" loading="lazy">
         <div>
           <div class="pub-title"><a href="jade/" style="color: inherit; border-bottom: 1px solid var(--border-light);">JADE: Translucency Needs a Medium — Editable Subsurface Scattering on Radiant Foam</a></div>
           <div class="pub-authors">G. Figueroa-Araneda*, <strong>H. Andrade-Loarca</strong>*, S. Govindarajan, M. Ko, A. Tagliasacchi, D. Cremers</div>
@@ -489,6 +525,7 @@
 
       <li class="pub-item">
         <div class="pub-year">2026</div>
+        <img class="pub-thumb" src="images/pubs/deepba.jpg" alt="Deep Bundle Adjustment: reconstructions refined from a cold start" loading="lazy">
         <div>
           <div class="pub-title"><a href="https://arxiv.org/abs/2611.18256" style="color: inherit; border-bottom: 1px solid var(--border-light);">Deep Bundle Adjustment</a></div>
           <div class="pub-authors">P.H. Chui, <strong>H. Andrade-Loarca</strong>, D. Cremers</div>
@@ -498,6 +535,7 @@
 
       <li class="pub-item">
         <div class="pub-year">2026</div>
+        <img class="pub-thumb" src="images/pubs/tfd.jpg" alt="Track-Free Dense SfM reconstructions" loading="lazy">
         <div>
           <div class="pub-title"><a href="https://arxiv.org/abs/2505.20858" style="color: inherit; border-bottom: 1px solid var(--border-light);">Track-Free Dense Structure from Motion</a></div>
           <div class="pub-authors">P.H. Chui, <strong>H. Andrade-Loarca</strong>, D. Cremers</div>
@@ -507,6 +545,7 @@
 
       <li class="pub-item">
         <div class="pub-year">2026</div>
+        <img class="pub-thumb" src="images/pubs/diamond.jpg" alt="DIAMOND-SSS: relighting from sparse views and lights" loading="lazy">
         <div>
           <div class="pub-title"><a href="https://arxiv.org/abs/2601.12020" style="color: inherit; border-bottom: 1px solid var(--border-light);">DIAMOND-SSS: Diffusion-Augmented Multi-View Optimization for Data-efficient SubSurface Scattering</a></div>
           <div class="pub-authors">G. Figueroa-Araneda, I.D. Jimenez, F. Hofherr, M. Ko, <strong>H. Andrade-Loarca</strong>, D. Cremers</div>
@@ -516,6 +555,7 @@
 
       <li class="pub-item">
         <div class="pub-year">2026</div>
+        <img class="pub-thumb" src="images/pubs/npsr.jpg" alt="Neural Poisson surface reconstructions" loading="lazy">
         <div>
           <div class="pub-title"><a href="https://arxiv.org/abs/2308.01766" style="color: inherit; border-bottom: 1px solid var(--border-light);">Neural Poisson Surface Reconstruction: Resolution-Agnostic Shape Reconstruction via Fourier Neural Operators</a></div>
           <div class="pub-authors"><strong>H. Andrade-Loarca</strong>, J. Hege, D. Cremers, G. Kutyniok</div>
@@ -525,6 +565,7 @@
 
       <li class="pub-item">
         <div class="pub-year">2025</div>
+        <div class="pub-thumb placeholder" aria-hidden="true">Proton<br>therapy</div>
         <div>
           <div class="pub-title">Investigation of data-driven stopping power calibration of treatment planning x-ray CT from simulated sparse-view proton radiographies</div>
           <div class="pub-authors">I. Butz, <strong>H. Andrade-Loarca</strong>, A. Schiavi, V. Patera, O. Öktem, G. Kutyniok et al.</div>
@@ -534,6 +575,7 @@
 
       <li class="pub-item">
         <div class="pub-year">2025</div>
+        <img class="pub-thumb" src="images/pubs/iccv.jpg" alt="Information pursuit query trace" loading="lazy">
         <div>
           <div class="pub-title">Learning interpretable queries for explainable image classification with information pursuit</div>
           <div class="pub-authors">S. Kolek, A. Chattopadhyay, K.H.R. Chan, <strong>H. Andrade-Loarca</strong>, G. Kutyniok, R. Vidal</div>
@@ -543,6 +585,7 @@
 
       <li class="pub-item">
         <div class="pub-year">2024</div>
+        <div class="pub-thumb placeholder" aria-hidden="true">Morpho-<br>genesis</div>
         <div>
           <div class="pub-title">Algebraic Nexus of Fibonacci Forms and Two-Simplex Topology in Multicellular Morphogenesis</div>
           <div class="pub-authors">W.E. Butler Hoyos, <strong>H. Andrade Loarca</strong>, K.T. Kahle, Z. Williams, E.G. Lamb et al.</div>
@@ -552,6 +595,7 @@
 
       <li class="pub-item">
         <div class="pub-year">2023</div>
+        <img class="pub-thumb" src="images/pubs/cvpr23.jpg" alt="ShearletX explanation of an image classifier" loading="lazy">
         <div>
           <div class="pub-title">Explaining Image Classifiers with Multiscale Directional Image Representation</div>
           <div class="pub-authors">S. Kolek, R. Windesheim, <strong>H. Andrade-Loarca</strong>, G. Kutyniok, R. Levie</div>
@@ -561,6 +605,7 @@
 
       <li class="pub-item">
         <div class="pub-year">2022</div>
+        <img class="pub-thumb" src="images/pubs/microlocal.jpg" alt="Limited-angle CT: baseline vs. microlocal reconstruction" loading="lazy">
         <div>
           <div class="pub-title">Deep Microlocal Reconstruction for Limited-Angle Tomography</div>
           <div class="pub-authors"><strong>H. Andrade-Loarca</strong>, G. Kutyniok, O. Öktem, P. Petersen</div>
@@ -570,6 +615,7 @@
 
       <li class="pub-item">
         <div class="pub-year">2020</div>
+        <img class="pub-thumb" src="images/pubs/sed.jpg" alt="Semantic edge detection with shearlets" loading="lazy">
         <div>
           <div class="pub-title">Shearlets as Feature Extractor for Semantic Edge Detection: The Model-Based and Data-Driven Realm</div>
           <div class="pub-authors"><strong>H. Andrade-Loarca</strong>, G. Kutyniok, O. Öktem</div>
@@ -579,6 +625,7 @@
 
       <li class="pub-item">
         <div class="pub-year">2019</div>
+        <img class="pub-thumb" src="images/pubs/wavefront.jpg" alt="Digital wavefront set extraction" loading="lazy">
         <div>
           <div class="pub-title">Extraction of Digital Wavefront Sets Using Applied Harmonic Analysis and Deep Neural Networks</div>
           <div class="pub-authors"><strong>H. Andrade-Loarca</strong>, G. Kutyniok, O. Öktem, P. Petersen</div>
@@ -594,8 +641,9 @@
 
   <!-- ── SERVICE & SUPERVISION ── -->
   <section>
-    <h2 class="section-title">Service &amp; Supervision</h2>
+    <h2 class="section-title">Teaching, Service &amp; Supervision</h2>
     <div class="about-text">
+      <p><strong>Teaching:</strong> seminar <em>Physics-Based Rendering: Neural Scene Representations and Material Models</em>, TUM, summer semester 2026.</p>
       <p><strong>Reviewer</strong> for NeurIPS, ICML, ICLR, CVPR, ICCV, ECCV and 3DV (2023–2026). <strong>Top Reviewer</strong>, CVPR 2026 and NeurIPS 2026.</p>
     </div>
     <ul class="pub-list" style="margin-top: 14px;">
