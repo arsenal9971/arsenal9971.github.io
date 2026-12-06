@@ -145,14 +145,8 @@
   .view-row output { font-family: var(--mono); font-size: 12.5px; color: var(--stage-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .dial-stage.sq { aspect-ratio: 1 / 1; }
   .orbit-meta { position: absolute; left: 16px; bottom: 14px; font-family: var(--mono); font-size: 11px; color: var(--stage-muted); font-variant-numeric: tabular-nums; pointer-events: none; }
-  .swipe img.top { clip-path: inset(0 0 0 50%); }
-  .swipe-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--stage-jade); pointer-events: none; }
-  .swipe-line::after { content: "\2194"; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--stage-jade); color: var(--stage); display: grid; place-items: center; font-size: 16px; }
-  .swipe input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
-  .swipe input[type="range"]:focus-visible + .x, .swipe:focus-within .swipe-line { box-shadow: 0 0 0 2px var(--stage-fg); }
   .dial-row b { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
   .dial-row .j, .dial-row .j b { color: var(--stage-jade); }
-  #pane-render .dial-body { padding-top: 12px; }
   .dial-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
   .dial-stage img.base { opacity: 1; }
   .dial-tag { position: absolute; left: 16px; top: 14px; font-family: var(--mono); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--stage-muted); }
@@ -164,6 +158,13 @@
   .dial-state { font-size: 14px; min-height: 3em; line-height: 1.45; }
   .dial-cap { font-size: 12.5px; line-height: 1.5; color: var(--stage-muted); margin-top: 8px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
   .dial-cap a { color: var(--stage-jade); }
+  .lv-tag-r { left: auto; right: 16px; top: auto; bottom: 14px; color: var(--stage-jade); }
+  #lv-tag-l { top: auto; bottom: 14px; }
+  .lv-div { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: rgba(232, 239, 233, 0.7); pointer-events: none; }
+  .lv-modes { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 8px; }
+  .lv-modes button { font: inherit; font-size: 12.5px; color: var(--stage-fg); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
+  .lv-modes button:hover { border-color: var(--stage-jade); color: var(--stage-jade); }
+  .lv-modes button[aria-pressed="true"] { background: var(--stage-jade); border-color: var(--stage-jade); color: var(--stage); }
 
   /* sections */
   section { padding-block: 44px; border-top: 1px solid var(--line); }
@@ -311,8 +312,7 @@
     <figure class="dial" aria-label="Interactive demo: a translucent dragon reconstructed with JADE">
       <div class="dial-tabs" role="tablist" aria-label="Demo">
         <button type="button" role="tab" id="tab-edit" aria-controls="pane-edit" aria-selected="true">Turn &amp; edit</button>
-        <button type="button" role="tab" id="tab-light" aria-controls="pane-light" aria-selected="false" tabindex="-1">Relight &amp; edit</button>
-        <button type="button" role="tab" id="tab-render" aria-controls="pane-render" aria-selected="false" tabindex="-1">Physics + residual</button>
+        <button type="button" role="tab" id="tab-light" aria-controls="pane-light" aria-selected="false" tabindex="-1">Relight, edit &amp; residual</button>
       </div>
 
       <div role="tabpanel" id="pane-edit" aria-labelledby="tab-edit">
@@ -336,46 +336,23 @@
 
       <div role="tabpanel" id="pane-light" aria-labelledby="tab-light" hidden>
         <div class="orbit">
-          <canvas id="light-cv" width="400" height="400" role="img" aria-label="The dragon from a fixed camera, rendered with JADE under the selected light and medium density"></canvas>
-          <span class="dial-tag">Physics only</span>
-          <div class="cam-btns" id="light-cams" role="group" aria-label="Camera">
-            <button type="button" data-c="0" aria-pressed="true">View 1</button><button type="button" data-c="1" aria-pressed="false">View 2</button><button type="button" data-c="2" aria-pressed="false">View 3</button>
-          </div>
+          <canvas id="lv-cv" width="670" height="670" role="img" aria-label="The dragon rendered with JADE from the selected held-out camera, under the selected light and medium density. Drag sideways to turn it."></canvas>
+          <span class="dial-tag" id="lv-tag-l" hidden>Physics only</span>
+          <span class="dial-tag lv-tag-r" id="lv-tag-r">+ residual</span>
+          <span class="lv-div" id="lv-div" hidden></span>
+          <span class="orbit-hint" aria-hidden="true">drag to turn</span>
         </div>
         <div class="dial-body">
-          <div class="dial-row">
-            <label for="light-range">Light, from behind to in front</label>
-            <output id="light-out" for="light-range"></output>
+          <div class="lv-modes" id="lv-modes" role="group" aria-label="Render">
+            <button type="button" data-m="p" aria-pressed="false">Physics only</button><button type="button" data-m="s" aria-pressed="false">Split</button><button type="button" data-m="r" aria-pressed="true">+ residual</button>
           </div>
-          <input type="range" id="light-range" min="0" max="13" step="1" value="2">
-          <div class="dial-row">
-            <label for="ldens-range">Density of the medium</label>
-            <output id="ldens-out" for="ldens-range">σₜ × 1.00</output>
-          </div>
-          <input type="range" id="ldens-range" min="0" max="3" step="0.01" value="2">
-          <div class="dial-cap">Three held-out cameras, each under 14 point lights that were never used for training, ordered from behind the dragon to in front of it. One exposure per camera, so the lights and the edits compare as rendered.</div>
-        </div>
-      </div>
-
-      <div role="tabpanel" id="pane-render" aria-labelledby="tab-render" hidden>
-        <div class="dial-stage sq swipe" id="swipe">
-          <img class="base" id="res-p" src="images/hero/res/v15_p.webp" alt="Dragon, JADE render with the physics only" width="480" height="480">
-          <img class="base top" id="res-f" src="images/hero/res/v15_f.webp" alt="The same view with the learned residual added" width="480" height="480">
-          <span class="swipe-line" aria-hidden="true"></span>
-          <input type="range" id="swipe-range" min="0" max="100" value="50" aria-label="Divider between the physics-only render and the render with the learned residual">
-        </div>
-        <div class="dial-body">
-          <div class="dial-row">
-            <span>Physics only</span>
-            <span class="j">+ learned residual</span>
-          </div>
-          <div class="view-row">
-            <button type="button" class="step-btn" id="res-prev" aria-label="Previous view">←</button>
-            <input type="range" id="res-range" min="0" max="31" step="1" value="15" aria-label="Held-out view">
-            <button type="button" class="step-btn" id="res-next" aria-label="Next view">→</button>
-            <output id="res-out" for="res-range"></output>
-          </div>
-          <div class="dial-cap">Drag across the image; step through 32 held-out camera and light pairs below. JADE first fits a physical surface and medium to the images; a small network then adds the detail the physics cannot explain, such as the sharp highlights.</div>
+          <div class="dial-row"><label for="lv-cam">Camera</label><output id="lv-cam-out" for="lv-cam"></output></div>
+          <input type="range" id="lv-cam" min="0" max="25" step="1" value="12">
+          <div class="dial-row"><label for="lv-light">Light around the dragon</label><output id="lv-light-out" for="lv-light"></output></div>
+          <input type="range" id="lv-light" min="0" max="15" step="1" value="4">
+          <div class="dial-row"><label for="lv-dens">Density of the medium</label><output id="lv-dens-out" for="lv-dens"></output></div>
+          <input type="range" id="lv-dens" min="0" max="4" step="0.01" value="2">
+          <div class="dial-cap">26 held-out cameras, each under 16 point lights never used for training. Changing the density solves the light transport again, with no retraining. The residual is the small network fitted to the unedited dragon; on edited renders it is added on top as a display aid. One exposure for every image.</div>
         </div>
       </div>
     </figure>
@@ -585,70 +562,79 @@
   setSpin(spin);
   dial();
 
-  // relight tab: 3 cameras x 14 lights (sorted from behind to in front) x 4 densities, one sprite sheet per camera and density
-  var LC = [[-0.9, -0.54, -0.44, -0.43, -0.24, -0.04, 0.39, 0.43, 0.45, 0.6, 0.7, 0.73, 0.83, 0.95], [-0.66, -0.23, -0.15, -0.13, -0.12, 0.01, 0.26, 0.26, 0.41, 0.66, 0.78, 0.8, 0.81, 0.96], [-0.6, -0.28, -0.08, 0.08, 0.14, 0.24, 0.25, 0.44, 0.44, 0.56, 0.63, 0.82, 0.84, 0.91]], LD = ['025', '05', '1', '2'], LS = 400, LCOLS = 7;
-  var lcv = document.getElementById('light-cv'), lctx = lcv.getContext('2d');
-  var lr = document.getElementById('light-range'), lo = document.getElementById('light-out');
-  var ldr = document.getElementById('ldens-range'), ldo = document.getElementById('ldens-out');
-  var camBtns = document.querySelectorAll('#light-cams button'), cam = 0, lsheets = {};
-  function lsheet(c, i) {
-    var id = c + '_' + LD[i];
-    if (!lsheets[id]) { var im = new Image(); im.decoding = 'async'; im.onload = ldraw; im.src = 'images/hero/light/c' + id + '.webp'; lsheets[id] = im; }
-    return lsheets[id];
-  }
-  function lblit(im, f, a) {
-    lctx.globalAlpha = a;
-    lctx.drawImage(im, (f % LCOLS) * LS, Math.floor(f / LCOLS) * LS, LS, LS, 0, 0, lcv.width, lcv.height);
-  }
-  function ldraw() {
-    var v = parseFloat(ldr.value), i0 = Math.min(2, Math.floor(v)), t = v - i0, f = parseInt(lr.value, 10);
-    var a = lsheet(cam, i0), b = t > 0.01 ? lsheet(cam, i0 + 1) : null;
-    if (ok(a)) { lblit(a, f, 1); if (b && ok(b)) lblit(b, f, t); }
-    else if (b && ok(b)) lblit(b, f, 1);
-    else { lctx.globalAlpha = 1; lctx.fillStyle = '#000'; lctx.fillRect(0, 0, lcv.width, lcv.height); }
-    lctx.globalAlpha = 1;
-    var c = LC[cam][f], k = 0.25 * Math.pow(2, v);
-    lo.textContent = c < -0.33 ? 'back-lit' : c > 0.33 ? 'front-lit' : 'side-lit';
-    lr.setAttribute('aria-valuetext', lo.textContent + ', light ' + (f + 1) + ' of 14');
-    ldo.textContent = 'σₜ × ' + k.toFixed(2);
-    ldr.setAttribute('aria-valuetext', k.toFixed(2) + ' times the recovered density');
-  }
-  lr.addEventListener('input', ldraw);
-  ldr.addEventListener('input', ldraw);
-  camBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      cam = parseInt(b.getAttribute('data-c'), 10);
-      camBtns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      ldraw();
+  // relight tab: the combined viewer, also on the JADE page (sprite sheets in jade/dragon/grid)
+  (function () {
+    var DN = ['025', '05', '1', '2', '4'], NC = 26, NL = 16, COLS = 7, S = 670, BASE = 'jade/dragon/grid/';
+    var cv = document.getElementById('lv-cv'); if (!cv) return;
+    var ctx = cv.getContext('2d');
+    var cam = document.getElementById('lv-cam'), light = document.getElementById('lv-light'), dens = document.getElementById('lv-dens');
+    var camO = document.getElementById('lv-cam-out'), lightO = document.getElementById('lv-light-out'), densO = document.getElementById('lv-dens-out');
+    var tagL = document.getElementById('lv-tag-l'), tagR = document.getElementById('lv-tag-r'), div = document.getElementById('lv-div');
+    var btns = Array.prototype.slice.call(document.querySelectorAll('#lv-modes button')), mode = 'r', cache = {};
+    function sheet(d, m, l) {
+      var k = BASE + 'd' + DN[d] + '_' + m + '_l' + (l < 10 ? '0' : '') + l + '.webp';
+      if (!cache[k]) { var im = new Image(); im.decoding = 'async'; im.onload = draw; im.src = k; cache[k] = im; }
+      return cache[k];
+    }
+    function ok(im) { return im.complete && im.naturalWidth > 0; }
+    function blit(im, f, a, x0, x1) {
+      if (!ok(im)) return false;
+      var sx = (f % COLS) * S, sy = Math.floor(f / COLS) * S, W = cv.width;
+      ctx.globalAlpha = a;
+      ctx.drawImage(im, sx + x0 * S, sy, (x1 - x0) * S, S, x0 * W, 0, (x1 - x0) * W, W);
+      return true;
+    }
+    function layer(m, f, l, x0, x1) {
+      var v = parseFloat(dens.value), lo = Math.min(3, Math.floor(v)), t = v - lo;
+      var a = sheet(lo, m, l), b = t > 0.01 ? sheet(lo + 1, m, l) : null;
+      if (blit(a, f, 1, x0, x1)) { if (b) blit(b, f, t, x0, x1); }
+      else if (b) blit(b, f, 1, x0, x1);
+    }
+    function draw() {
+      var f = parseInt(cam.value, 10), l = parseInt(light.value, 10), k = 0.25 * Math.pow(2, parseFloat(dens.value));
+      ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+      if (mode === 's') { layer('p', f, l, 0, 0.5); layer('r', f, l, 0.5, 1); }
+      else layer(mode, f, l, 0, 1);
+      ctx.globalAlpha = 1;
+      camO.textContent = (f + 1) + ' / ' + NC;
+      lightO.textContent = Math.round(l * 22.5) + '°';
+      densO.textContent = 'σₜ × ' + k.toFixed(2);
+      cam.setAttribute('aria-valuetext', 'camera ' + (f + 1) + ' of ' + NC);
+      light.setAttribute('aria-valuetext', 'light at ' + Math.round(l * 22.5) + ' degrees');
+      dens.setAttribute('aria-valuetext', k.toFixed(2) + ' times the recovered density');
+    }
+    function prefetch() {
+      var v = parseFloat(dens.value), lo = Math.min(3, Math.floor(v)), l = parseInt(light.value, 10);
+      (mode === 's' ? ['p', 'r'] : [mode]).forEach(function (m) {
+        [lo, lo + 1].forEach(function (d) { [l, (l + 1) % NL, (l + NL - 1) % NL].forEach(function (q) { sheet(d, m, q); }); });
+      });
+    }
+    function update() { draw(); prefetch(); }
+    [cam, light, dens].forEach(function (el) { el.addEventListener('input', update); });
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        mode = b.getAttribute('data-m');
+        btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        tagL.hidden = mode === 'r'; tagR.hidden = mode === 'p'; div.hidden = mode !== 's';
+        update();
+      });
     });
-  });
-  var lightStarted = false;
-  function startLight() { if (!lightStarted) { lightStarted = true; ldraw(); } }
-
-  // residual tab: 32 held-out views, each rendered with the physics only and with the residual
-  var RC = [-0.08, 0.0, -0.56, -0.2, 0.92, 0.72, 0.2, -0.71, 0.16, 0.54, 0.72, 0.58, -0.5, -0.17, -0.07, 0.86, 0.88, -0.09, -0.3, -0.62, 0.63, 0.88, 0.71, -0.27, -0.62, 0.79, 0.5, 0.39, -0.28, 0.83, 0.74, -0.18];
-  var rp = document.getElementById('res-p'), rf = document.getElementById('res-f');
-  var rr = document.getElementById('res-range'), ro = document.getElementById('res-out');
-  function resView() {
-    var i = parseInt(rr.value, 10), n = (i < 10 ? '0' : '') + i, c = RC[i];
-    rp.src = 'images/hero/res/v' + n + '_p.webp'; rf.src = 'images/hero/res/v' + n + '_f.webp';
-    ro.textContent = (i + 1) + ' / ' + RC.length + ' · ' + (c < -0.33 ? 'back-lit' : c > 0.33 ? 'front-lit' : 'side-lit');
-  }
-  function resStep(d) { rr.value = (parseInt(rr.value, 10) + d + RC.length) % RC.length; resView(); }
-  rr.addEventListener('input', resView);
-  document.getElementById('res-prev').addEventListener('click', function () { resStep(-1); });
-  document.getElementById('res-next').addEventListener('click', function () { resStep(1); });
-  resView();
-
-  // render tab: divider between the physics-only render and the render with the residual
-  var sw = document.getElementById('swipe'), sr = document.getElementById('swipe-range');
-  var top = sw.querySelector('img.top'), line = sw.querySelector('.swipe-line');
-  function swipe() {
-    top.style.clipPath = 'inset(0 0 0 ' + sr.value + '%)';
-    line.style.left = sr.value + '%';
-  }
-  sr.addEventListener('input', swipe);
-  swipe();
+    var x0 = null, y0 = 0, c0 = 0, l0 = 0, vert = false;
+    cv.addEventListener('pointerdown', function (e) {
+      x0 = e.clientX; y0 = e.clientY; c0 = parseInt(cam.value, 10); l0 = parseInt(light.value, 10);
+      vert = false && e.pointerType === 'mouse'; cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (x0 === null) return;
+      var w = cv.clientWidth, c = Math.max(0, Math.min(NC - 1, c0 + Math.round((x0 - e.clientX) / w * NC * 0.9)));
+      var l = vert ? ((l0 + Math.round((e.clientY - y0) / w * NL * 0.6)) % NL + NL) % NL : l0;
+      if (c !== parseInt(cam.value, 10) || l !== parseInt(light.value, 10)) { cam.value = c; light.value = l; update(); }
+    });
+    function up() { x0 = null; }
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    var started = false;
+    window.startLight = function () { if (!started) { started = true; update(); } };
+  })();
 
   // demo tabs
   var dt = Array.prototype.slice.call(document.querySelectorAll('.dial-tabs [role="tab"]'));
@@ -659,7 +645,7 @@
       o.tabIndex = sel ? 0 : -1;
       document.getElementById(o.getAttribute('aria-controls')).hidden = !sel;
     });
-    if (t.id === 'tab-light') startLight();
+    if (t.id === 'tab-light') window.startLight();
     if (focus) t.focus();
   }
   dt.forEach(function (t, i) {
