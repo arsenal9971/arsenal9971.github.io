@@ -172,6 +172,8 @@ input[type="range"] { width: 100%; accent-color: var(--jade-mid); }
 .dx-tag { position: absolute; left: .7rem; top: .6rem; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: rgba(0, 0, 0, .55); padding: .1rem .5rem; border-radius: 999px; pointer-events: none; }
 .dx-tag.dx-r { left: auto; right: .7rem; color: var(--jade); }
 .dx-div { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: rgba(227, 233, 230, .7); pointer-events: none; }
+.dx-div::after { content: "\2194"; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--jade); color: #000000; display: grid; place-items: center; font-size: 16px; }
+.dx-div:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
 .ctl-block { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
 .citation-intro { color: var(--muted); margin: 0 0 .9rem; }
 .citation-box { position: relative; }
@@ -509,7 +511,7 @@ html[data-theme="light"] .chart .ax { stroke: #c9d1ce; }
     <div class="viewer3d" data-widget="orbit"><div class="v3-stage"><canvas width="448" height="448" aria-label="Render of the selected object with the selected edit; drag to turn it"></canvas><span class="v3-hint">drag to turn</span></div><div class="v3-side"><div class="tabs-light" role="group" aria-label="Edit"><button type="button" data-omode="sigma" aria-pressed="true">Extinction</button><button type="button" data-omode="glass" aria-pressed="false">Glass, edited inside</button></div><div class="tabs-light" role="group" aria-label="Object"><button type="button" data-oobj="soap" aria-pressed="true">Soap</button><button type="button" data-oobj="candle" aria-pressed="false">Candle</button><button type="button" data-oobj="dragon" aria-pressed="false">Dragon</button><button type="button" data-oobj="statue" aria-pressed="false">Statue</button></div><div class="slider-row" data-role="sigma-ctl"><label for="orbit-range"><b class="v">σ</b><sub>t</sub> multiplier</label><input type="range" id="orbit-range" min="0" max="4" step="1" value="2" aria-valuetext="1"><output for="orbit-range" data-role="out">×1</output><span></span><div class="ticks" aria-hidden="true"><span>1/4</span><span>1/2</span><span>1</span><span>2</span><span>4</span></div><span></span></div><div class="ctl-block" data-role="glass-ctl" hidden><span class="ctl-label">Inside</span><div class="chips" role="group" aria-label="Inside of the glass"><button type="button" class="chip" data-inside="none" aria-pressed="false">None</button><button type="button" class="chip" data-inside="jade" aria-pressed="true">Jade</button><button type="button" class="chip" data-inside="amber" aria-pressed="false">Amber</button><button type="button" class="chip" data-inside="ruby" aria-pressed="false">Ruby</button><button type="button" class="chip" data-inside="milky" aria-pressed="false">Milky</button></div></div><button type="button" class="button small" data-role="spin" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.6v10.8L13 8z"/></svg><span>Auto-rotate</span></button><p class="caption" data-role="meta"></p><p class="caption" data-role="cap-sigma">JADE, physics only, rendered from 48 cameras on a circle around the object (a held-out test camera turned about the vertical axis) under one point light fixed in the scene, so the object turns from back-lit to front-lit. Every frame is a render of the reconstruction with the edited medium, not an interpolation. The exposure follows the angle and is shared by every edit at that angle, so the edits compare as rendered.</p><p class="caption" data-role="cap-glass" hidden>The reconstruction (dragon and statue) rendered as glass, with the inner medium edited per cell; the thin parts stay clear glass. This is a render-time edit without retraining: refraction at the surface is applied only when rendering the edited object, not during reconstruction. The same 48 cameras as for the extinction; here all the light comes from an environment map, and each frame is shown on black.</p></div></div>
     <h3 class="subtitle-4" id="dragon-explore">Turn it, move the light, edit it</h3>
     <p class="lead">The dragon from 26 held-out cameras under 16 held-out point lights, at five densities of its medium, rendered with the physics alone or with the learned residual.</p>
-    <div class="viewer3d" data-widget="dragon-explore"><div class="v3-stage"><canvas id="dx-cv" width="670" height="670" aria-label="The dragon rendered with JADE from the selected held-out camera, under the selected light and medium density; drag sideways to turn it"></canvas><span class="dx-tag" id="dx-tag-l" hidden>Physics only</span><span class="dx-tag dx-r" id="dx-tag-r">+ residual</span><span class="dx-div" id="dx-div" hidden></span><span class="v3-hint">drag to turn</span></div><div class="v3-side"><div class="tabs-light" id="dx-modes" role="group" aria-label="Render"><button type="button" data-m="p" aria-pressed="false">Physics only</button><button type="button" data-m="s" aria-pressed="false">Split</button><button type="button" data-m="r" aria-pressed="true">+ residual</button></div><div class="slider-row"><label for="dx-cam">Camera</label><input type="range" id="dx-cam" min="0" max="25" step="1" value="12"><output id="dx-cam-out" for="dx-cam"></output></div><div class="slider-row"><label for="dx-light">Light</label><input type="range" id="dx-light" min="0" max="15" step="1" value="4"><output id="dx-light-out" for="dx-light"></output></div><div class="slider-row"><label for="dx-dens"><b class="v">σ</b><sub>t</sub> multiplier</label><input type="range" id="dx-dens" min="0" max="4" step="0.01" value="2"><output id="dx-dens-out" for="dx-dens"></output></div><p class="caption">Every image is a render of the reconstruction, none is interpolated, and none of the cameras or lights was used for training. Changing <b class="v">σ</b><sub>t</sub> solves the transport again without retraining. The residual is the one fitted to the unedited dragon; on edited renders it is added on top as a display aid. One exposure for every image.</p></div></div>
+    <div class="viewer3d" data-widget="dragon-explore"><div class="v3-stage"><canvas id="dx-cv" width="670" height="670" aria-label="The dragon rendered with JADE from the selected held-out camera, under the selected light and medium density; drag sideways to turn it"></canvas><span class="dx-tag" id="dx-tag-l" hidden>Physics only</span><span class="dx-tag dx-r" id="dx-tag-r">+ residual</span><span class="dx-div" id="dx-div" tabindex="0" role="slider" aria-label="Divider between the physics-only render and the render with the residual; drag it, or use the arrow keys" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></span><span class="v3-hint">drag to turn</span></div><div class="v3-side"><div class="tabs-light" id="dx-modes" role="group" aria-label="Render"><button type="button" data-m="p" aria-pressed="false">Physics only</button><button type="button" data-m="s" aria-pressed="false">Split</button><button type="button" data-m="r" aria-pressed="true">+ residual</button></div><div class="slider-row"><label for="dx-cam">Camera</label><input type="range" id="dx-cam" min="0" max="25" step="1" value="12"><output id="dx-cam-out" for="dx-cam"></output></div><div class="slider-row"><label for="dx-light">Light</label><input type="range" id="dx-light" min="0" max="15" step="1" value="4"><output id="dx-light-out" for="dx-light"></output></div><div class="slider-row"><label for="dx-dens"><b class="v">σ</b><sub>t</sub> multiplier</label><input type="range" id="dx-dens" min="0" max="4" step="0.01" value="2"><output id="dx-dens-out" for="dx-dens"></output></div><p class="caption">Every image is a render of the reconstruction, none is interpolated, and none of the cameras or lights was used for training. Changing <b class="v">σ</b><sub>t</sub> solves the transport again without retraining. The residual is the one fitted to the unedited dragon; on edited renders it is added on top as a display aid. One exposure for every image.</p></div></div>
 <script>
 
   (function () {
@@ -519,7 +521,7 @@ html[data-theme="light"] .chart .ax { stroke: #c9d1ce; }
     var cam = document.getElementById('dx-cam'), light = document.getElementById('dx-light'), dens = document.getElementById('dx-dens');
     var camO = document.getElementById('dx-cam-out'), lightO = document.getElementById('dx-light-out'), densO = document.getElementById('dx-dens-out');
     var tagL = document.getElementById('dx-tag-l'), tagR = document.getElementById('dx-tag-r'), div = document.getElementById('dx-div');
-    var btns = Array.prototype.slice.call(document.querySelectorAll('#dx-modes button')), mode = 'r', cache = {};
+    var btns = Array.prototype.slice.call(document.querySelectorAll('#dx-modes button')), mode = 'r', cache = {}, sp = 0.5;
     function sheet(d, m, l) {
       var k = BASE + 'd' + DN[d] + '_' + m + '_l' + (l < 10 ? '0' : '') + l + '.webp';
       if (!cache[k]) { var im = new Image(); im.decoding = 'async'; im.onload = draw; im.src = k; cache[k] = im; }
@@ -542,7 +544,7 @@ html[data-theme="light"] .chart .ax { stroke: #c9d1ce; }
     function draw() {
       var f = parseInt(cam.value, 10), l = parseInt(light.value, 10), k = 0.25 * Math.pow(2, parseFloat(dens.value));
       ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-      if (mode === 's') { layer('p', f, l, 0, 0.5); layer('r', f, l, 0.5, 1); }
+      if (mode === 's') { layer('p', f, l, 0, sp); layer('r', f, l, sp, 1); div.style.left = (sp * 100) + '%'; div.setAttribute('aria-valuenow', Math.round(sp * 100)); }
       else layer(mode, f, l, 0, 1);
       ctx.globalAlpha = 1;
       camO.textContent = (f + 1) + ' / ' + NC;
@@ -568,19 +570,29 @@ html[data-theme="light"] .chart .ax { stroke: #c9d1ce; }
         update();
       });
     });
-    var x0 = null, y0 = 0, c0 = 0, l0 = 0, vert = false;
+    var x0 = null, y0 = 0, c0 = 0, l0 = 0, vert = false, slide = false;
+    function nearDiv(e) {
+      var r = cv.getBoundingClientRect();
+      return mode === 's' && Math.abs(e.clientX - r.left - sp * r.width) < (e.pointerType === 'mouse' ? 16 : 28);
+    }
+    function setSp(v) { sp = Math.max(0.02, Math.min(0.98, v)); draw(); }
     cv.addEventListener('pointerdown', function (e) {
+      slide = nearDiv(e);
       x0 = e.clientX; y0 = e.clientY; c0 = parseInt(cam.value, 10); l0 = parseInt(light.value, 10);
       vert = true && e.pointerType === 'mouse'; cv.setPointerCapture(e.pointerId);
     });
     cv.addEventListener('pointermove', function (e) {
-      if (x0 === null) return;
+      if (x0 === null) { cv.style.cursor = nearDiv(e) ? 'ew-resize' : ''; return; }
+      if (slide) { var r = cv.getBoundingClientRect(); setSp((e.clientX - r.left) / r.width); return; }
       var w = cv.clientWidth, c = Math.max(0, Math.min(NC - 1, c0 + Math.round((x0 - e.clientX) / w * NC * 0.9)));
       var l = vert ? ((l0 + Math.round((e.clientY - y0) / w * NL * 0.6)) % NL + NL) % NL : l0;
       if (c !== parseInt(cam.value, 10) || l !== parseInt(light.value, 10)) { cam.value = c; light.value = l; update(); }
     });
     function up() { x0 = null; }
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    div.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setSp(sp + (e.key === 'ArrowRight' ? 0.05 : -0.05)); }
+    });
     var started = false;
     window.startDragonExplore = function () { if (!started) { started = true; update(); } };
   })();

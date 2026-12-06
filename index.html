@@ -141,6 +141,8 @@
   .lv-tag-r { left: auto; right: 16px; top: auto; bottom: 14px; color: var(--stage-jade); }
   #lv-tag-l { top: auto; bottom: 14px; }
   .lv-div { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: rgba(232, 239, 233, 0.7); pointer-events: none; }
+  .lv-div::after { content: "\2194"; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--stage-jade); color: var(--stage); display: grid; place-items: center; font-size: 16px; }
+  .lv-div:focus-visible { outline: 2px solid var(--stage-jade); outline-offset: 2px; }
   .lv-modes { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 8px; }
   .lv-modes button { font: inherit; font-size: 12.5px; color: var(--stage-fg); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
   .lv-modes button:hover { border-color: var(--stage-jade); color: var(--stage-jade); }
@@ -295,7 +297,7 @@
           <canvas id="lv-cv" width="670" height="670" role="img" aria-label="The dragon rendered with JADE from the selected held-out camera, under the selected light and medium density. Drag sideways to turn it."></canvas>
           <span class="dial-tag" id="lv-tag-l" hidden>Physics only</span>
           <span class="dial-tag lv-tag-r" id="lv-tag-r">+ residual</span>
-          <span class="lv-div" id="lv-div" hidden></span>
+          <span class="lv-div" id="lv-div" tabindex="0" role="slider" aria-label="Divider between the physics-only render and the render with the residual; drag it, or use the arrow keys" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></span>
           <span class="orbit-hint" aria-hidden="true">drag to turn</span>
         </div>
         <div class="dial-body">
@@ -459,7 +461,7 @@
     var cam = document.getElementById('lv-cam'), light = document.getElementById('lv-light'), dens = document.getElementById('lv-dens');
     var camO = document.getElementById('lv-cam-out'), lightO = document.getElementById('lv-light-out'), densO = document.getElementById('lv-dens-out');
     var tagL = document.getElementById('lv-tag-l'), tagR = document.getElementById('lv-tag-r'), div = document.getElementById('lv-div');
-    var btns = Array.prototype.slice.call(document.querySelectorAll('#lv-modes button')), mode = 'r', cache = {};
+    var btns = Array.prototype.slice.call(document.querySelectorAll('#lv-modes button')), mode = 'r', cache = {}, sp = 0.5;
     function sheet(d, m, l) {
       var k = BASE + 'd' + DN[d] + '_' + m + '_l' + (l < 10 ? '0' : '') + l + '.webp';
       if (!cache[k]) { var im = new Image(); im.decoding = 'async'; im.onload = draw; im.src = k; cache[k] = im; }
@@ -482,7 +484,7 @@
     function draw() {
       var f = parseInt(cam.value, 10), l = parseInt(light.value, 10), k = 0.25 * Math.pow(2, parseFloat(dens.value));
       ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-      if (mode === 's') { layer('p', f, l, 0, 0.5); layer('r', f, l, 0.5, 1); }
+      if (mode === 's') { layer('p', f, l, 0, sp); layer('r', f, l, sp, 1); div.style.left = (sp * 100) + '%'; div.setAttribute('aria-valuenow', Math.round(sp * 100)); }
       else layer(mode, f, l, 0, 1);
       ctx.globalAlpha = 1;
       camO.textContent = (f + 1) + ' / ' + NC;
@@ -508,19 +510,29 @@
         update();
       });
     });
-    var x0 = null, y0 = 0, c0 = 0, l0 = 0, vert = false;
+    var x0 = null, y0 = 0, c0 = 0, l0 = 0, vert = false, slide = false;
+    function nearDiv(e) {
+      var r = cv.getBoundingClientRect();
+      return mode === 's' && Math.abs(e.clientX - r.left - sp * r.width) < (e.pointerType === 'mouse' ? 16 : 28);
+    }
+    function setSp(v) { sp = Math.max(0.02, Math.min(0.98, v)); draw(); }
     cv.addEventListener('pointerdown', function (e) {
+      slide = nearDiv(e);
       x0 = e.clientX; y0 = e.clientY; c0 = parseInt(cam.value, 10); l0 = parseInt(light.value, 10);
       vert = false && e.pointerType === 'mouse'; cv.setPointerCapture(e.pointerId);
     });
     cv.addEventListener('pointermove', function (e) {
-      if (x0 === null) return;
+      if (x0 === null) { cv.style.cursor = nearDiv(e) ? 'ew-resize' : ''; return; }
+      if (slide) { var r = cv.getBoundingClientRect(); setSp((e.clientX - r.left) / r.width); return; }
       var w = cv.clientWidth, c = Math.max(0, Math.min(NC - 1, c0 + Math.round((x0 - e.clientX) / w * NC * 0.9)));
       var l = vert ? ((l0 + Math.round((e.clientY - y0) / w * NL * 0.6)) % NL + NL) % NL : l0;
       if (c !== parseInt(cam.value, 10) || l !== parseInt(light.value, 10)) { cam.value = c; light.value = l; update(); }
     });
     function up() { x0 = null; }
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    div.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setSp(sp + (e.key === 'ArrowRight' ? 0.05 : -0.05)); }
+    });
     var started = false;
     window.startLight = function () { if (!started) { started = true; update(); } };
   })();
