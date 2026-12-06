@@ -124,38 +124,18 @@
 
   /* material dial */
   .dial { background: var(--stage); color: var(--stage-fg); border-radius: 18px; overflow: hidden; min-width: 0; }
-  .dial-tabs { display: flex; gap: 4px; padding: 10px 12px 0; }
-  .dial-tabs button { font: inherit; font-size: 13px; font-weight: 500; color: var(--stage-muted); background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
-  .dial-tabs button:hover { color: var(--stage-fg); }
-  .dial-tabs button[aria-selected="true"] { color: var(--stage); background: var(--stage-jade); }
-  .dial-stage { position: relative; aspect-ratio: 572 / 495; max-width: 100%; }
   .orbit { position: relative; aspect-ratio: 1 / 1; max-width: 100%; }
   .orbit canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
   .orbit canvas:active { cursor: grabbing; }
   .orbit-hint { position: absolute; right: 14px; top: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--stage-muted); pointer-events: none; }
-  .spin-btn { position: absolute; right: 12px; bottom: 10px; font: inherit; font-size: 12.5px; color: var(--stage-fg); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
-  .spin-btn:hover { border-color: var(--stage-jade); color: var(--stage-jade); }
-  .cam-btns { position: absolute; right: 12px; top: 10px; display: flex; gap: 4px; }
-  .cam-btns button, .step-btn { font: inherit; font-size: 12.5px; color: var(--stage-fg); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
-  .cam-btns button:hover, .step-btn:hover { border-color: var(--stage-jade); color: var(--stage-jade); }
-  .cam-btns button[aria-pressed="true"] { background: var(--stage-jade); border-color: var(--stage-jade); color: var(--stage); }
-  .dial-row + input + .dial-row { margin-top: 6px; }
-  .view-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-  .view-row input[type="range"] { flex: 1; min-width: 0; margin: 0; }
-  .view-row output { font-family: var(--mono); font-size: 12.5px; color: var(--stage-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .dial-stage.sq { aspect-ratio: 1 / 1; }
-  .orbit-meta { position: absolute; left: 16px; bottom: 14px; font-family: var(--mono); font-size: 11px; color: var(--stage-muted); font-variant-numeric: tabular-nums; pointer-events: none; }
   .dial-row b { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
   .dial-row .j, .dial-row .j b { color: var(--stage-jade); }
-  .dial-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-  .dial-stage img.base { opacity: 1; }
   .dial-tag { position: absolute; left: 16px; top: 14px; font-family: var(--mono); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--stage-muted); }
   .dial-body { padding: 2px 20px 20px; }
   .dial-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; }
   .dial-row label { color: var(--stage-muted); }
   .dial-row output { font-family: var(--mono); font-size: 14px; color: var(--stage-jade); font-variant-numeric: tabular-nums; }
   .dial input[type="range"] { width: 100%; margin: 10px 0 6px; accent-color: var(--stage-jade); cursor: ew-resize; }
-  .dial-state { font-size: 14px; min-height: 3em; line-height: 1.45; }
   .dial-cap { font-size: 12.5px; line-height: 1.5; color: var(--stage-muted); margin-top: 8px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
   .dial-cap a { color: var(--stage-jade); }
   .lv-tag-r { left: auto; right: 16px; top: auto; bottom: 14px; color: var(--stage-jade); }
@@ -310,31 +290,7 @@
     </div>
 
     <figure class="dial" aria-label="Interactive demo: a translucent dragon reconstructed with JADE">
-      <div class="dial-tabs" role="tablist" aria-label="Demo">
-        <button type="button" role="tab" id="tab-edit" aria-controls="pane-edit" aria-selected="true">Turn &amp; edit</button>
-        <button type="button" role="tab" id="tab-light" aria-controls="pane-light" aria-selected="false" tabindex="-1">Relight, edit &amp; residual</button>
-      </div>
-
-      <div role="tabpanel" id="pane-edit" aria-labelledby="tab-edit">
-        <div class="orbit" id="orbit">
-          <canvas id="orbit-cv" width="448" height="448" tabindex="0" role="img" aria-label="Translucent dragon reconstructed with JADE. Drag, or use the left and right arrow keys, to turn it."></canvas>
-          <span class="dial-tag">Physics only</span>
-          <span class="orbit-hint" aria-hidden="true">drag to turn</span>
-          <span class="orbit-meta" id="orbit-meta"></span>
-          <button type="button" class="spin-btn" id="orbit-spin" aria-pressed="true">Pause</button>
-        </div>
-        <div class="dial-body">
-          <div class="dial-row">
-            <label for="dial-range">Density of the medium</label>
-            <output id="dial-out" for="dial-range">σₜ × 1.00</output>
-          </div>
-          <input type="range" id="dial-range" min="0" max="4" step="0.01" value="2" aria-valuetext="1 times the recovered density">
-          <div class="dial-state" id="dial-state">As recovered from the images.</div>
-          <figcaption class="dial-cap">A dragon reconstructed with <a href="jade/">JADE</a>. The light stays fixed in the scene, so turning the dragon takes it from back-lit to front-lit. Its interior is a physical medium: change the density and the light transport is solved again, with no retraining. Every frame is a render.</figcaption>
-        </div>
-      </div>
-
-      <div role="tabpanel" id="pane-light" aria-labelledby="tab-light" hidden>
+      <div id="pane-light">
         <div class="orbit">
           <canvas id="lv-cv" width="670" height="670" role="img" aria-label="The dragon rendered with JADE from the selected held-out camera, under the selected light and medium density. Drag sideways to turn it."></canvas>
           <span class="dial-tag" id="lv-tag-l" hidden>Physics only</span>
@@ -352,7 +308,7 @@
           <input type="range" id="lv-light" min="0" max="15" step="1" value="4">
           <div class="dial-row"><label for="lv-dens">Density of the medium</label><output id="lv-dens-out" for="lv-dens"></output></div>
           <input type="range" id="lv-dens" min="0" max="4" step="0.01" value="2">
-          <div class="dial-cap">26 held-out cameras, each under 16 point lights never used for training. Changing the density solves the light transport again, with no retraining. The residual is the small network fitted to the unedited dragon; on edited renders it is added on top as a display aid. One exposure for every image.</div>
+          <div class="dial-cap">A dragon reconstructed with <a href="jade/">JADE</a>, seen from 26 held-out cameras, each under 16 point lights never used for training. Changing the density solves the light transport again, with no retraining. The residual is the small network fitted to the unedited dragon; on edited renders it is added on top as a display aid. One exposure for every image.</div>
         </div>
       </div>
     </figure>
@@ -495,74 +451,7 @@
     try { localStorage.setItem('theme', next); } catch (e) {}
   });
 
-  // dragon viewer: 48 rendered cameras on a circle, one sprite sheet per density (x0.25 .. x4); drag to turn, slider to edit
-  var SH = ['025', '05', '1', '2', '4'], N = 48, COLS = 8, S = 448;
-  var cv = document.getElementById('orbit-cv'), ctx = cv.getContext('2d');
-  var range = document.getElementById('dial-range'), out = document.getElementById('dial-out');
-  var state = document.getElementById('dial-state'), meta = document.getElementById('orbit-meta');
-  var spinBtn = document.getElementById('orbit-spin');
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var sheets = [], ang = 0, spin = !reduce, dragging = false, lastT = 0;
-  function sheet(i) {
-    if (!sheets[i]) { var im = new Image(); im.decoding = 'async'; im.onload = draw; im.src = 'images/hero/orbit/dragon_' + SH[i] + '.webp'; sheets[i] = im; }
-    return sheets[i];
-  }
-  function ok(im) { return im.complete && im.naturalWidth > 0; }
-  function blit(im, f, a) {
-    ctx.globalAlpha = a;
-    ctx.drawImage(im, (f % COLS) * S, Math.floor(f / COLS) * S, S, S, 0, 0, cv.width, cv.height);
-  }
-  function draw() {
-    var v = parseFloat(range.value), lo = Math.min(3, Math.floor(v)), t = v - lo;
-    var f = ((Math.round(ang) % N) + N) % N;
-    var a = sheet(lo), b = t > 0.01 ? sheet(lo + 1) : null;
-    if (ok(a)) { blit(a, f, 1); if (b && ok(b)) blit(b, f, t); }
-    else if (b && ok(b)) blit(b, f, 1);
-    else if (ok(sheet(2))) blit(sheets[2], f, 1);
-    else { ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); }
-    ctx.globalAlpha = 1;
-    meta.textContent = 'camera ' + Math.round(360 * f / N) + '°';
-  }
-  function dial() {
-    var k = 0.25 * Math.pow(2, parseFloat(range.value));
-    out.textContent = 'σₜ × ' + k.toFixed(2);
-    range.setAttribute('aria-valuetext', k.toFixed(2) + ' times the recovered density');
-    state.textContent = k < 0.7 ? 'Thinner: light crosses the whole body and it glows.'
-      : k > 1.5 ? 'Denser: light is absorbed near the surface and only thin parts glow.'
-      : 'As recovered from the images.';
-    draw();
-  }
-  function setSpin(on) {
-    spin = on; lastT = 0;
-    spinBtn.textContent = on ? 'Pause' : 'Rotate';
-    spinBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (on) requestAnimationFrame(tick);
-  }
-  function tick(t) {
-    if (!spin) return;
-    if (lastT && !dragging && !document.hidden) { ang += (t - lastT) * 0.007; draw(); }  // 7 frames per second
-    lastT = t;
-    requestAnimationFrame(tick);
-  }
-  var px = 0;
-  cv.addEventListener('pointerdown', function (e) { dragging = true; px = e.clientX; try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (spin) setSpin(false); });
-  cv.addEventListener('pointermove', function (e) {
-    if (!dragging) return;
-    ang -= (e.clientX - px) / cv.clientWidth * N * 0.75; px = e.clientX; draw();
-  });
-  ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { dragging = false; }); });
-  cv.addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault(); if (spin) setSpin(false);
-    ang = Math.round(ang) + (e.key === 'ArrowRight' ? 1 : -1); draw();
-  });
-  spinBtn.addEventListener('click', function () { setSpin(!spin); });
-  range.addEventListener('input', dial);
-  sheet(2).addEventListener('load', function () { for (var i = 0; i < SH.length; i++) sheet(i); });  // the other densities after the first
-  setSpin(spin);
-  dial();
-
-  // relight tab: the combined viewer, also on the JADE page (sprite sheets in jade/dragon/grid)
+  // dragon viewer: the combined viewer, also on the JADE page (sprite sheets in jade/dragon/grid)
   (function () {
     var DN = ['025', '05', '1', '2', '4'], NC = 26, NL = 16, COLS = 7, S = 670, BASE = 'jade/dragon/grid/';
     var cv = document.getElementById('lv-cv'); if (!cv) return;
@@ -636,24 +525,7 @@
     window.startLight = function () { if (!started) { started = true; update(); } };
   })();
 
-  // demo tabs
-  var dt = Array.prototype.slice.call(document.querySelectorAll('.dial-tabs [role="tab"]'));
-  function pickTab(t, focus) {
-    dt.forEach(function (o) {
-      var sel = o === t;
-      o.setAttribute('aria-selected', sel ? 'true' : 'false');
-      o.tabIndex = sel ? 0 : -1;
-      document.getElementById(o.getAttribute('aria-controls')).hidden = !sel;
-    });
-    if (t.id === 'tab-light') window.startLight();
-    if (focus) t.focus();
-  }
-  dt.forEach(function (t, i) {
-    t.addEventListener('click', function () { pickTab(t); });
-    t.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') pickTab(dt[(i + (e.key === 'ArrowRight' ? 1 : dt.length - 1)) % dt.length], true);
-    });
-  });
+  window.startLight();
 
   // publication filter
   var fb = document.querySelectorAll('#pub-filters button');
